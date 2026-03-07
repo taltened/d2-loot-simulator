@@ -1,0 +1,27 @@
+{
+  "name": "d2-loot-simulator-parser",
+  "version": "1.0.0",
+  "description": "Tool for parsing D2 data tables for use by the loot simulator tool",
+  "homepage": "https://github.com/taltened/d2-loot-simulator#readme",
+  "bugs": {
+    "url": "https://github.com/taltened/d2-loot-simulator/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/taltened/d2-loot-simulator.git"
+  },
+  "license": "GPL-3.0-only",
+  "author": "Theodore Alteneder",
+  "bin": "dist/main.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "deno": "^2.6.8",
+    "fp-ts": "^2.16.11"
+  },
+  "devDependencies": {
+    "@types/node": "^25.3.3"
+  }
+}
