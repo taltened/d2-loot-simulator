@@ -45,7 +45,7 @@ const populateLootTableFromFixedTreasureClassRow = (row: TreasureClassExRow) => 
 		(key) => pipe(
 			extractTreasureClassPicksFromRow(row),
 			(picks) => picks.flatMap(([key, length]) => replicate(length, key)),
-			(flatPicks: readonly PropertyKey[]) => pipe(
+			(flatPicks: readonly LootTableKey[]) => pipe(
 				row.picks,
 				getOrElse(() => 0 - flatPicks.length),
 				(negCount) => 0 - negCount,

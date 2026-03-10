@@ -1,4 +1,4 @@
-export type LootTableKey = PropertyKey;
+export type LootTableKey = string;
 
 interface GoldLootTableEntry {
 	readonly type: 'gold';
@@ -58,3 +58,19 @@ export type LootTableEntry =
 export interface LootTable {
 	readonly [key: string]: LootTableEntry;
 }
+
+export const matchLootTableEntry = <T>(
+	matchers: {
+		gold: (entry: Extract<LootTableEntry, { type: 'gold' }>) => T;
+		treasureClassRandom: (entry: Extract<LootTableEntry, { type: 'treasureClassRandom' }>) => T;
+		treasureClassFixed: (entry: Extract<LootTableEntry, { type: 'treasureClassFixed' }>) => T;
+		treasureClassGroup: (entry: Extract<LootTableEntry, { type: 'treasureClassGroup' }>) => T;
+	}
+) => (entry: LootTableEntry): T => {
+	switch (entry.type) {
+		case 'gold': return matchers.gold(entry);
+		case 'treasureClassRandom': return matchers.treasureClassRandom(entry);
+		case 'treasureClassFixed': return matchers.treasureClassFixed(entry);
+		case 'treasureClassGroup': return matchers.treasureClassGroup(entry);
+	}
+};
