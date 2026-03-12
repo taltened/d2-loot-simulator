@@ -1,5 +1,10 @@
 export type LootTableKey = string;
 
+interface SimpleLootTableEntry {
+	readonly type: 'simple';
+	readonly name: string;
+}
+
 interface GoldLootTableEntry {
 	readonly type: 'gold';
 	readonly multiplier: number;
@@ -49,6 +54,7 @@ export interface TreasureClassGroupLootTableEntry {
 }
 
 export type LootTableEntry =
+| SimpleLootTableEntry
 | GoldLootTableEntry
 | TreasureClassRandomLootTableEntry
 | TreasureClassFixedLootTableEntry
@@ -62,6 +68,7 @@ export interface LootTable {
 export const matchLootTableEntry = <T>(
 	matchers: {
 		gold: (entry: Extract<LootTableEntry, { type: 'gold' }>) => T;
+		simple: (entry: Extract<LootTableEntry, { type: 'simple' }>) => T;
 		treasureClassRandom: (entry: Extract<LootTableEntry, { type: 'treasureClassRandom' }>) => T;
 		treasureClassFixed: (entry: Extract<LootTableEntry, { type: 'treasureClassFixed' }>) => T;
 		treasureClassGroup: (entry: Extract<LootTableEntry, { type: 'treasureClassGroup' }>) => T;
@@ -69,6 +76,7 @@ export const matchLootTableEntry = <T>(
 ) => (entry: LootTableEntry): T => {
 	switch (entry.type) {
 		case 'gold': return matchers.gold(entry);
+		case 'simple': return matchers.simple(entry);
 		case 'treasureClassRandom': return matchers.treasureClassRandom(entry);
 		case 'treasureClassFixed': return matchers.treasureClassFixed(entry);
 		case 'treasureClassGroup': return matchers.treasureClassGroup(entry);

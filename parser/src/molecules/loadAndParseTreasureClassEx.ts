@@ -31,5 +31,4 @@ const parseTreasureClassEx = parseRow([
 ] as const);
 
 export const loadAndParseTreasureClassEx = loadAndParseTable(parseTreasureClassEx);
-
 export type TreasureClassExRow = ReturnType<typeof parseTreasureClassEx>;

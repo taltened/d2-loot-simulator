@@ -1,4 +1,4 @@
-import { flow, identity, pipe } from 'fp-ts/lib/function.js';
+import { identity, pipe } from 'fp-ts/lib/function.js';
 import { fromNullable, map, match } from 'fp-ts/lib/Option.js';
 
 import { LootTable, LootTableKey, matchLootTableEntry } from '../utilities/lootTable.js'
@@ -28,6 +28,7 @@ const pickFrom = (table: LootTable) => (request: LootRequest): ((picked: readonl
 		() => (picked) => picked.length < MAX_PICKS ? [...picked, request.treasureClass] : picked,
 		matchLootTableEntry({
 			gold: (entry) => (picked) => picked.length < MAX_PICKS ? [...picked, `${entry.multiplier}x gold`] : picked,
+			simple: (entry) => (picked) => picked.length < MAX_PICKS ? [...picked, entry.name] : picked,
 			treasureClassGroup: (entry) => pipe(
 				entry.classes.findLast(({ level }) => level <= request.level),
 				pickFromTableRef(table, request.level),

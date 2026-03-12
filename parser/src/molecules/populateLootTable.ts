@@ -1,12 +1,14 @@
 import { flow, identity, pipe } from 'fp-ts/lib/function.js';
 import { Ord } from 'fp-ts/lib/number.js';
-import { getOrElse, isSome, map, match, Option } from 'fp-ts/lib/Option.js';
+import { getOrElse, getOrElseW, isSome, map, match, Option } from 'fp-ts/lib/Option.js';
 import { contramap } from 'fp-ts/lib/Ord.js';
 import { map as arrayMap, partition, replicate, sort } from 'fp-ts/lib/ReadonlyArray.js';
 
 import type { LootTable, LootTableEntry, LootTableKey } from '../utilities/lootTable.js';
 import { TreasureClassExRow } from './loadAndParseTreasureClassEx.js';
+import { MiscRow } from './loadAndParseMisc.js';
 
+/** Returns a function that adds an entry to a loot table. */
 const populateLootTable = (key: LootTableKey, value: LootTableEntry) => (table: LootTable): LootTable => ({ ...table, [key]: value });
 
 const extractTreasureClassPicks = (picks: readonly (readonly [Option<string>, Option<number>])[]): readonly [LootTableKey, number][] => 
@@ -24,6 +26,7 @@ const extractTreasureClassPicks = (picks: readonly (readonly [Option<string>, Op
 			)
 		)
 	);
+/** Consolidates all pickable item fields of a treasure class row into a weighted list. */
 const extractTreasureClassPicksFromRow = (row: TreasureClassExRow) =>
 	extractTreasureClassPicks([
 		[row.item1, row.prob1],
@@ -106,7 +109,7 @@ export const populateLootTableFromTreasureClassEx = (rows: readonly TreasureClas
 		rows: [...ungrouped, ...grouped.map(x => mapOne(x, 'treasureClass', getGroupedKey))],
 		...pipe(
 			grouped,
-			multiPartition(({ group }) => pipe(group, getOrElse(() => 0))),
+			multiPartition(({ group }) => pipe(group, getOrElseW(() => 0))),
 			Object.entries<readonly TreasureClassExRow[]>,
 			(entries) => ({
 				groups: Object.fromEntries(
@@ -151,4 +154,12 @@ export const populateLootTableFromTreasureClassEx = (rows: readonly TreasureClas
 			}))
 		].reduce((v, x) => (a) => x(v(a)), identity<LootTable>),
 	)
+);
+
+export const populateLootTableFromMisc = (rows: readonly MiscRow[]) => (
+	rows
+	.filter(({ name, code }) => isSome(name) && isSome(code))
+	// TODO: check types to detect non-simple (amulet, ring, jewel, charm)
+	.map(({ name, code }) => populateLootTable(pipe(code, getOrElse(() => '')), { type: 'simple', name: pipe(name, getOrElse(() => '')) }))
+	.reduce((v, x) => (a) => x(v(a)), identity<LootTable>)
 );
