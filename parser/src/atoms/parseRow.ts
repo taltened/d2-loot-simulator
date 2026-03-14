@@ -1,5 +1,5 @@
-import { identity } from 'fp-ts/lib/function.js';
-import { asUnit, Option } from 'fp-ts/lib/Option.js';
+import { flow, identity } from 'fp-ts/lib/function.js';
+import { asUnit, map, Option } from 'fp-ts/lib/Option.js';
 
 import { RawTableRow } from '../utilities/table.js';
 import { parseNumberCell } from './parseNumberCell.js';
@@ -13,6 +13,7 @@ export type CellParser = readonly [...PropDef[]];
 export type RowParser<C extends CellParser> = (row: RawTableRow) => TupleToObject<C>;
 
 export const customColumn = <T>(f: (a: Option<string>) => Option<T>) => <K extends PropertyKey>(name: K) => [name, f] as const;
+export const booleanColumn = customColumn(flow(parseNumberCell, map(n => n > 0)));
 export const numberColumn = customColumn(parseNumberCell);
 export const stringColumn = customColumn(identity<Option<string>>);
 export const voidColumn = ['', asUnit] as const;

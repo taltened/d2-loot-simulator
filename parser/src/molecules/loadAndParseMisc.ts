@@ -1,4 +1,4 @@
-import { numberColumn, parseRow, stringColumn, voidColumn } from '../atoms/parseRow.js';
+import { booleanColumn, numberColumn, parseRow, stringColumn, voidColumn } from '../atoms/parseRow.js';
 import { loadAndParseTable } from './loadAndParseTable.js';
 
 const parseMisc = parseRow([
@@ -11,7 +11,7 @@ const parseMisc = parseRow([
 	voidColumn,
 	voidColumn,
 	numberColumn('rarity'),
-	numberColumn('spawnable'),
+	booleanColumn('spawnable'),
 	voidColumn,
 	voidColumn,
 	voidColumn,
