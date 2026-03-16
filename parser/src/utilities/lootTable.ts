@@ -1,8 +1,29 @@
+
+//////////////////////////////////////////////////////////////////////////////
+
+export interface ItemRarityEligibility {
+	/** Forces the item to be at least magic */
+	readonly magic: boolean;
+	/** Allows the item to be rare */
+	readonly rare: boolean;
+	/** Forces the item to be no better than normal */
+	readonly normal: boolean;
+}
+
+export type ItemTypeTableKey = string;
+interface ItemTypeTableEntry extends ItemRarityEligibility {
+	readonly parents: readonly string[];
+}
+export type ItemTypeTable = Record<ItemTypeTableKey, ItemTypeTableEntry>;
+
+//////////////////////////////////////////////////////////////////////////////
+
 export type LootTableKey = string;
 
 interface SimpleLootTableEntry {
 	readonly type: 'simple';
 	readonly name: string;
+	readonly itemTypes: readonly ItemTypeTableKey[];
 }
 
 interface GoldLootTableEntry {
@@ -82,3 +103,10 @@ export const matchLootTableEntry = <T>(
 		case 'treasureClassGroup': return matchers.treasureClassGroup(entry);
 	}
 };
+
+//////////////////////////////////////////////////////////////////////////////
+
+export interface Data {
+	readonly lootTable: LootTable;
+	readonly itemTypes: ItemTypeTable;
+}

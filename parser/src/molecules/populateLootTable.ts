@@ -1,8 +1,8 @@
 import { flow, identity, pipe } from 'fp-ts/lib/function.js';
 import { Ord } from 'fp-ts/lib/number.js';
-import { getOrElse, getOrElseW, isSome, map, match, Option } from 'fp-ts/lib/Option.js';
+import { Applicative, getOrElse, getOrElseW, isSome, map, match, Option } from 'fp-ts/lib/Option.js';
 import { contramap } from 'fp-ts/lib/Ord.js';
-import { map as arrayMap, partition, replicate, sort } from 'fp-ts/lib/ReadonlyArray.js';
+import { map as arrayMap, partition, replicate, sequence, sort } from 'fp-ts/lib/ReadonlyArray.js';
 
 import type { LootTable, LootTableEntry, LootTableKey } from '../utilities/lootTable.js';
 import { TreasureClassExRow } from './loadAndParseTreasureClassEx.js';
@@ -160,6 +160,16 @@ export const populateLootTableFromMisc = (rows: readonly MiscRow[]) => (
 	rows
 	.filter(({ name, code }) => isSome(name) && isSome(code))
 	// TODO: check types to detect non-simple (amulet, ring, jewel, charm)
-	.map(({ name, code }) => populateLootTable(pipe(code, getOrElse(() => '')), { type: 'simple', name: pipe(name, getOrElse(() => '')) }))
+	.map(({ name, code, type, type2 }) => populateLootTable(
+		pipe(code, getOrElse(() => '')),
+		{
+			type: 'simple',
+			name: pipe(name, getOrElse(() => '')),
+			itemTypes: pipe(
+				sequence(Applicative)([type, type2].filter(isSome)),
+				getOrElse((): readonly string[] => [])
+			),
+		},
+	))
 	.reduce((v, x) => (a) => x(v(a)), identity<LootTable>)
 );

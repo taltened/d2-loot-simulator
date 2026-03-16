@@ -1,22 +1,9 @@
-import { Applicative, getOrElse, isSome, match } from 'fp-ts/lib/Option.js';
-import { ItemTypesRow } from './loadAndParseItemTypes.js';
 import { identity, pipe } from 'fp-ts/lib/function.js';
+import { Applicative, getOrElse, isSome, match } from 'fp-ts/lib/Option.js';
 import * as A from 'fp-ts/lib/ReadonlyArray.js';
 
-export interface ItemRarityEligibility {
-	/** Forces the item to be at least magic */
-	readonly magic: boolean;
-	/** Allows the item to be rare */
-	readonly rare: boolean;
-	/** Forces the item to be no better than normal */
-	readonly normal: boolean;
-}
-
-type ItemTypeTableKey = string;
-interface ItemTypeTableEntry extends ItemRarityEligibility {
-	readonly parents: readonly string[];
-}
-export type ItemTypeTable = Record<ItemTypeTableKey, ItemTypeTableEntry>;
+import { ItemTypesRow } from './loadAndParseItemTypes.js';
+import { ItemRarityEligibility, ItemTypeTable, ItemTypeTableKey } from '../utilities/lootTable.js';
 
 export const overrideItemRarityEligibility = <T extends ItemRarityEligibility>(bottom: T, top: T): T => ({
 	...bottom,
