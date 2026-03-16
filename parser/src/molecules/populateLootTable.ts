@@ -8,6 +8,7 @@ import type { LootTable, LootTableEntry, LootTableKey } from '../utilities/lootT
 import { TreasureClassExRow } from './loadAndParseTreasureClassEx.js';
 import { MiscRow } from './loadAndParseMisc.js';
 import { WeaponsRow } from './loadAndParseWeapons.js';
+import { ArmorRow } from './loadAndParseArmor.js';
 
 /** Returns a function that adds an entry to a loot table. */
 const populateLootTable = (key: LootTableKey, value: LootTableEntry) => (table: LootTable): LootTable => ({ ...table, [key]: value });
@@ -158,6 +159,23 @@ export const populateLootTableFromTreasureClassEx = (rows: readonly TreasureClas
 );
 
 export const populateLootTableFromWeapons = (rows: readonly WeaponsRow[]) => (
+	rows
+		.filter(({ name, code }) => isSome(name) && isSome(code))
+		.map(({ name, code, type, type2 }) => populateLootTable(
+			pipe(code, getOrElse(() => '')),
+			{
+				type: 'simple',
+				name: pipe(name, getOrElse(() => '')),
+				itemTypes: pipe(
+					sequence(Applicative)([type, type2].filter(isSome)),
+					getOrElse((): readonly string[] => [])
+				),
+			},
+		))
+		.reduce((v, x) => (a) => x(v(a)), identity<LootTable>)
+);
+
+export const populateLootTableFromArmor = (rows: readonly ArmorRow[]) => (
 	rows
 		.filter(({ name, code }) => isSome(name) && isSome(code))
 		.map(({ name, code, type, type2 }) => populateLootTable(
